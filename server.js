@@ -1,15 +1,16 @@
+// server.js
 const http = require("http");
 const socketIo = require("socket.io");
 
 const server = http.createServer();
-const io = socketIo(server);
+const io = socketIo(server, { cors: { origin: "*" } });
 
 io.on("connection", (socket) => {
   console.log(`Client ${socket.id} connected`);
 
+  // forward entire incoming package (so hash field tetap ter-forward)
   socket.on("message", (data) => {
-    const { username, message } = data;
-    io.emit("message", { username, message });
+    io.emit("message", data);
   });
 
   socket.on("disconnect", () => {
